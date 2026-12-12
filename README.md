@@ -41,9 +41,10 @@ chmod 600 ignition/core_main/.env ignition/edge_node01/.env secret.env mssql/.en
 Edit the files before starting:
 
 - In `secret.env`, set two different MQTT usernames and strong passwords.
-- In `mssql/.env`, replace the example SA password with a strong password that
-  meets the SQL Server password policy. The template selects Developer edition,
-  which is intended for development and testing.
+- In `mssql/.env`, set `MSSQL_SA_PASSWORD` to a unique password of 8-128
+  characters containing at least three of these four categories: uppercase
+  letters, lowercase letters, digits, and symbols. The template selects
+  Developer edition, which is intended for development and testing.
 - Review the Ignition and SQL Server license agreements and the acceptance
   settings in the environment files. Core uses the standard Ignition edition;
   Edge uses the edge edition.
@@ -87,11 +88,18 @@ by a service name to inspect another service.
 
 | Service | Address on the Ubuntu host | Address on the Compose network |
 | --- | --- | --- |
-| Ignition Core | `http://localhost:6088`, `https://localhost:6043` | `gateway_core:8088`, `gateway_core:8043` |
+| Ignition Core | `http://localhost:6088`, `https://localhost:6043` | `gateway-core:8088`, `gateway-core:8043` |
 | Ignition Edge | `http://localhost:7088`, `https://localhost:7043` | `gateway_edge01:8088`, `gateway_edge01:8043` |
 | MQTT | `localhost:1883` | `mosquitto:1883` |
 | MQTT over WebSockets | `ws://localhost:9001` | `mosquitto:9001` |
 | SQL Server | `localhost:1433` | `mssql:1433` |
+
+`gateway-core` is a network alias; the Compose service remains named
+`gateway_core`. Recreate that service to apply the alias to an existing deployment:
+
+```sh
+sudo docker compose up -d --no-deps --force-recreate gateway_core
+```
 
 For remote access, replace `localhost` with the Ubuntu host's address. The
 published ports are exposed on host interfaces; restrict network access
@@ -116,6 +124,26 @@ sudo docker compose exec mosquitto sh -c 'mosquitto_pub -h localhost -u "$MQTT_U
 The subscriber should print `hello`. To verify WebSockets, use a
 WebSocket-capable MQTT client with `ws://localhost:9001` and the same
 credentials.
+
+## Troubleshoot SQL Server setup
+
+If the logs report `Password validation failed`, edit `mssql/.env` and set
+`MSSQL_SA_PASSWORD` to a password meeting the policy above. For example, open
+the file with `nano mssql/.env`; do not enter the password in a shell command.
+Single-quote the value if it contains `$`, then save the file.
+
+Recreate the service so Compose reads the updated file, and check its logs:
+
+```sh
+sudo docker compose up -d --no-deps --force-recreate mssql
+sudo docker compose logs -f mssql
+```
+
+Look for `SQL Server is now ready for client connections`. The named volume is
+preserved. If setup still fails, inspect the new logs before taking further
+action. An existing initialized volume uses its stored SA password rather than
+the new environment value; do not delete the volume to reset it unless its data
+is disposable or has been backed up.
 
 ## Operations and persistence
 

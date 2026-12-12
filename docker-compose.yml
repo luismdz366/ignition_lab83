@@ -14,7 +14,9 @@ services:
       - 6088:8088
       - 6043:8043
     networks:
-      - ot-network-cicd
+      ot-network-cicd:
+        aliases:
+          - gateway-core
     volumes:
       - ./ignition/core_main/services/ignition/config:/usr/local/bin/ignition/data/config:rw
       - ./ignition/core_main/services/ignition/projects:/usr/local/bin/ignition/data/projects:rw
