@@ -3,6 +3,8 @@
 This lab deploys two Ignition gateways (Core and Edge), a Mosquitto MQTT broker,
 and Microsoft SQL Server using Docker Compose.
 
+![Architecture diagram](./resources/img/structure.png)
+
 ## 1. Prerequisites
 
 - An Ubuntu host with Docker Engine and the Docker Compose plugin. Follow
