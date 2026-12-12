@@ -86,13 +86,13 @@ sudo docker compose logs -f mosquitto
 Press Ctrl+C to stop following logs. Use `sudo docker compose logs -f` followed
 by a service name to inspect another service.
 
-| Service | Address on the Ubuntu host | Address on the Compose network |
-| --- | --- | --- |
-| Ignition Core | `http://localhost:6088`, `https://localhost:6043` | `gateway-core:8088`, `gateway-core:8043` |
-| Ignition Edge | `http://localhost:7088`, `https://localhost:7043` | `gateway_edge01:8088`, `gateway_edge01:8043` |
-| MQTT | `localhost:1883` | `mosquitto:1883` |
-| MQTT over WebSockets | `ws://localhost:9001` | `mosquitto:9001` |
-| SQL Server | `localhost:1433` | `mssql:1433` |
+| Service              | Address on the Ubuntu host                        | Address on the Compose network               |
+| -------------------- | ------------------------------------------------- | -------------------------------------------- |
+| Ignition Core        | `http://localhost:6088`, `https://localhost:6043` | `gateway-core:8088`, `gateway-core:8043`     |
+| Ignition Edge        | `http://localhost:7088`, `https://localhost:7043` | `gateway_edge01:8088`, `gateway_edge01:8043` |
+| MQTT                 | `localhost:1883`                                  | `mosquitto:1883`                             |
+| MQTT over WebSockets | `ws://localhost:9001`                             | `mosquitto:9001`                             |
+| SQL Server           | `localhost:1433`                                  | `mssql:1433`                                 |
 
 `gateway-core` is a network alias; the Compose service remains named
 `gateway_core`. Recreate that service to apply the alias to an existing deployment:
@@ -163,3 +163,7 @@ is disposable or has been backed up.
 - Stop the stack with `sudo docker compose down`. This keeps bind-mounted files
   and the SQL Server volume. **Do not add `-v` unless you intend to delete the
   named volume and its database data.**
+
+## Ignition Gateway Network Config
+
+To allos the connection need to be dsiabled the ``Require Two Way Auth`` in both servers
