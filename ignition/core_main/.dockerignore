@@ -1,0 +1,4 @@
+*
+!dockerfile.ignCoreGit
+!provisioning/
+!provisioning/ignition-entrypoint.sh

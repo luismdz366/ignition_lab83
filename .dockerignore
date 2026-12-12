@@ -1,0 +1,36 @@
+# Version control and local development files
+.git
+.gitignore
+.venv
+.idea
+.vscode
+
+# Environment files, credentials, and private keys
+.env
+.env.*
+**/.env
+**/.env.*
+secret.env
+secret.env.*
+**/secret.env
+**/secret.env.*
+**/secrets
+**/config/local
+**/config/resources/local
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+
+# Bind-mounted runtime data
+ignition/*/services/ignition
+mosquitto/config
+mosquitto/data
+mosquitto/log
+
+# Temporary files and logs
+**/*.tmp
+**/*.bak
+**/*.log

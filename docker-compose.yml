@@ -1,0 +1,82 @@
+name: ubu_ign8_3_cicd
+
+services:
+  # Ignition Gateway
+  gateway_core:
+    build:
+      context: ./ignition/core_main
+      dockerfile: dockerfile.ignCoreGit
+    # image: inductiveautomation/ignition:8.3-nightly
+    container_name: CoreMain
+    restart: no
+    ports:
+      # <port_host>:<port_contenedor>
+      - 6088:8088
+      - 6043:8043
+    networks:
+      - ot-network-cicd
+    volumes:
+      - ./ignition/core_main/services/ignition/config:/usr/local/bin/ignition/data/config:rw
+      - ./ignition/core_main/services/ignition/projects:/usr/local/bin/ignition/data/projects:rw
+    env_file:
+      - ./ignition/core_main/.env
+    command: >
+      -n ign-CoreMain -m 2048 -- wrapper.java.initmemory=2048 -Dignition.allowunsignedmodules=true
+
+  gateway_edge01:
+    build:
+      context: ./ignition/edge_node01
+      dockerfile: dockerfile.ignEdgeGit
+    # image: inductiveautomation/ignition:8.3-nightly
+    container_name: EdgeNode01
+    restart: no
+    ports:
+      # <port_host>:<port_contenedor>
+      - 7088:8088
+      - 7043:8043
+    networks:
+      - ot-network-cicd
+    volumes:
+      - ./ignition/edge_node01/services/ignition/config:/usr/local/bin/ignition/data/config:rw
+      - ./ignition/edge_node01/services/ignition/projects:/usr/local/bin/ignition/data/projects:rw
+    env_file:
+      - ./ignition/edge_node01/.env
+    command: >
+      -n ign-EDGENode01 -m 1024 -- wrapper.java.initmemory=1024 -Dignition.allowunsignedmodules=true
+
+  mosquitto:
+    build:
+      context: ./mosquitto
+      dockerfile: dockerfile.mosquitto
+    container_name: mosquitto_broker
+    env_file:
+      - secret.env
+    ports:
+      # <puerto_host>:<puerto_contenedor>
+      - "1883:1883" # MQTT
+      - "9001:9001" # Websocket
+    volumes:
+      - "./mosquitto/config:/mosquitto/config"
+      - "./mosquitto/data:/mosquitto/data"
+      - "./mosquitto/log:/mosquitto/log"
+    networks:
+      - ot-network-cicd
+
+  mssql:
+    build:
+      context: ./mssql
+      dockerfile: dockerfile.mssql
+    env_file:
+      - ./mssql/.env
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    networks:
+      - ot-network-cicd
+
+networks:
+  ot-network-cicd:
+
+volumes:
+  mssql-data:
